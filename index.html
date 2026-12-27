@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10291f">
+<title>Instagram Poster Maker | Julia Doemland</title>
+<style>
+:root{color-scheme:light;--green:#10291f;--cream:#f7f1e6;--gold:#b69a61;--ink:#172a23;--muted:#66736c;--line:#d9ddd5}
+*{box-sizing:border-box}body{margin:0;background:#efeee8;color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:var(--cream);padding:24px max(24px,calc((100vw - 1240px)/2));border-bottom:3px solid var(--gold)}
+header h1{font:normal 29px Georgia,serif;margin:0}header p{margin:5px 0 0;color:#ddd6c4;font-size:13px;letter-spacing:.04em}
+main{max-width:1280px;margin:auto;padding:28px 24px 48px;display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:30px;align-items:start}
+section{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 3px 15px #23352a08}
+h2{font:normal 24px Georgia,serif;margin:0 0 18px}.field{margin:15px 0}label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}input:not([type=checkbox]),textarea{width:100%;border:1px solid #bfc8bf;border-radius:7px;background:white;padding:11px 12px;font:inherit;color:var(--ink)}textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid #977440;outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.two .field{margin:0 0 12px}small,.hint{font-size:13px;color:var(--muted)}.hint{margin:8px 0 0}.check{display:flex;gap:10px;align-items:center;font-weight:500;margin:17px 0}.check input{width:18px;height:18px;accent-color:var(--green)}.upload{position:relative;border:1px dashed #9cae9d;background:#f3f6f0;border-radius:9px;padding:16px}.upload input{padding:7px!important;font-size:14px!important;background:transparent!important;border:0!important}.upload input::file-selector-button{border:0;border-radius:5px;background:var(--green);color:white;padding:9px 12px;margin-right:7px;cursor:pointer}
+.preview{position:sticky;top:20px}.preview-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.preview-head h2{margin:0 0 12px}.canvas-frame{background:#e6e6df;border-radius:8px;padding:15px;display:flex;justify-content:center}canvas{display:block;width:min(100%,480px);height:auto;aspect-ratio:4/5;box-shadow:0 4px 15px #0002;background:var(--green)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{cursor:pointer;border:1px solid var(--green);border-radius:7px;background:var(--green);color:white;padding:12px 17px;font:600 14px system-ui;min-height:46px}button.secondary{background:transparent;color:var(--green)}button:disabled{opacity:.43;cursor:not-allowed}#status{min-height:20px;margin:10px 0 0;font-size:13px;color:var(--muted)}.error{color:#9e2626!important}footer{max-width:1280px;margin:auto;padding:0 24px 25px;color:var(--muted);font-size:13px}hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:860px){main{grid-template-columns:1fr;max-width:600px;padding:18px 14px 28px;gap:16px}section{padding:18px}.preview{position:static}header{padding:20px}header h1{font-size:25px}.canvas-frame{padding:9px}.actions button{flex:1}.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Julia Doemland · Poster Maker</h1><p>Working at the boundary of abstraction</p></header>
+<main>
+<section aria-labelledby="details-title">
+<h2 id="details-title">Create your poster</h2>
+<div class="upload"><label for="photo">Original painting photograph</label><input id="photo" type="file" accept="image/*"><p id="photoInfo" class="hint">Choose a JPEG, PNG or another photo format supported by your browser.</p></div>
+<div class="field"><label for="hook">Opening hook</label><input id="hook" maxlength="100" placeholder="When light becomes the subject."></div>
+<div class="field"><label for="description">Description (optional)</label><textarea id="description" rows="2" maxlength="180" placeholder="A study in dappled light and shifting form."></textarea></div>
+<hr>
+<div class="field"><label for="title">Artwork title (optional)</label><input id="title" maxlength="100" placeholder="Untitled, or leave blank"></div>
+<div class="two"><div class="field"><label for="medium">Medium</label><input id="medium" maxlength="95" placeholder="Pastel"></div><div class="field"><label for="dimensions">Dimensions</label><input id="dimensions" maxlength="48" placeholder="12 × 16 in."></div></div>
+<label class="check"><input id="swipe" type="checkbox" checked> Include “Swipe to explore”</label>
+<p class="hint">Only information you enter appears in the poster. Your photo stays on this device; it is fitted without cropping, filters or generative imagery.</p>
+<div class="actions"><button id="reset" class="secondary" type="button">Start a new poster</button></div>
+</section>
+<section class="preview" aria-labelledby="preview-title">
+<div class="preview-head"><h2 id="preview-title">Live preview</h2><small>4:5 · 1600 × 2000 px</small></div>
+<div class="canvas-frame"><canvas id="poster" width="1600" height="2000" aria-label="Live preview of Instagram poster"></canvas></div>
+<div class="actions"><button id="download" type="button" disabled>Save PNG</button><button id="share" type="button" class="secondary" hidden disabled>Share / Save to Photos</button></div>
+<p id="status" role="status" aria-live="polite"></p><p class="hint">On iPad, use Share / Save to Photos when available, or save the PNG to Files. On PC, Save PNG downloads the finished image.</p>
+</section>
+</main>
+<footer>Original photographs only. Instagram may independently apply content labels. This tool cannot guarantee how Instagram labels a post.</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('poster'),ctx=canvas.getContext('2d',{alpha:false});
+const W=1600,H=2000,green='#10291f',cream='#f4e8ce',gold='#c8a66a';
+let photo=null,filename='',busy=false,selection=0;
+const fields=['hook','description','title','medium','dimensions','swipe'];
+function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error)}
+function font(size,style='',family='Georgia, "Times New Roman", serif'){return (style?style+' ':'')+size+'px '+family}
+function splitLines(text,width){
+ const lines=[];let line='';
+ for(const word of text.trim().split(/\s+/)){
+  if(!word)continue;
+  if(ctx.measureText(word).width>width){
+   if(line){lines.push(line);line=''}
+   let chunk='';for(const letter of Array.from(word)){if(chunk&&ctx.measureText(chunk+letter).width>width){lines.push(chunk);chunk=''}chunk+=letter}line=chunk;
+  }else if(line&&ctx.measureText(line+' '+word).width>width){lines.push(line);line=word}
+  else line+=(line?' ':'')+word;
+ }
+ if(line)lines.push(line);return lines;
+}
+function block(text,size,min,maxLines,style='',family, color=cream){
+ text=text.trim();if(!text)return null;
+ let lines;for(;size>=min;size-=2){ctx.font=font(size,style,family);lines=splitLines(text,1390);if(lines.length<=maxLines)break}
+ if(size<min){size=min;ctx.font=font(size,style,family);lines=splitLines(text,1390)}
+ const leading=Math.ceil(size*1.28);
+ return {lines,size,style,family,color,leading,height:lines.length*leading};
+}
+function center(text,y,size,style='',color=cream,family){ctx.font=font(size,style,family);ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(text,W/2,y)}
+function line(x1,y,x2){ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}
+function diamond(x,y,r=6){ctx.fillStyle=gold;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill()}
+function draw(){
+ ctx.fillStyle=green;ctx.fillRect(0,0,W,H);
+ center('Julia Doemland',38,92);
+ center('Working at the boundary of abstraction',150,45,'italic');
+ line(70,180,210);line(W-210,180,W-70);
+ const data=[$('hook').value,$('description').value,$('title').value,[$('medium').value.trim(),$('dimensions').value.trim()].filter(Boolean).join('  |  ')];
+ const blocks=[
+ block(data[0],61,39,2,'italic'),
+ block(data[1],37,28,3,'','Arial, sans-serif'),
+ block(data[2],49,35,2),
+ block(data[3],40,30,2)
+ ].filter(Boolean);
+ const swipe=$('swipe').checked;
+ // Footer is measured before the photograph, so no text can overlap the art.
+ let footerHeight=blocks.reduce((sum,b)=>sum+b.height,0)+Math.max(0,blocks.length-1)*19;
+ if(swipe)footerHeight+=blocks.length?105:72;
+ const top=248,bottom=H-72-footerHeight-(footerHeight?45:0);
+ const areaW=W-128,areaH=Math.max(300,bottom-top);
+ if(photo){
+  const scale=Math.min(areaW/photo.width,areaH/photo.height);
+  const iw=Math.max(1,Math.round(photo.width*scale)),ih=Math.max(1,Math.round(photo.height*scale));
+  const x=Math.round((W-iw)/2),y=Math.round(top+(areaH-ih)/2);
+  ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.strokeRect(x-5,y-5,iw+10,ih+10);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(photo,x,y,iw,ih);
+ }else{
+  const pw=areaW,ph=Math.min(areaH,Math.round(areaW*.75)),x=(W-pw)/2,y=top+(areaH-ph)/2;
+  ctx.fillStyle='#1d382d';ctx.fillRect(x,y,pw,ph);ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.strokeRect(x,y,pw,ph);
+  center('Your original painting',y+ph/2-35,48,'italic','#d8d0b7');
+ }
+ let y=bottom+45;
+ blocks.forEach((b,i)=>{b.lines.forEach((s,j)=>center(s,y+j*b.leading,b.size,b.style,b.color,b.family));y+=b.height;if(i<blocks.length-1)y+=19});
+ if(swipe){
+  if(blocks.length){line(520,y+14,785);diamond(800,y+14);line(815,y+14,1080);y+=36}
+  const boxW=440,boxH=65,boxX=(W-boxW)/2;
+  ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.strokeRect(boxX,y,boxW,boxH);
+  center('SWIPE TO EXPLORE  →',y+17,29,'',gold,'Arial, sans-serif');
+ }
+ $('download').disabled=!photo||busy;$('share').disabled=!photo||busy;
+}
+fields.forEach(id=>$(id).addEventListener('input',draw));
+$('photo').addEventListener('change',async()=>{
+ const token=++selection,file=$('photo').files[0];if(!file)return;
+ photo=null;busy=true;draw();status('Opening photograph…');
+ try{
+  const url=URL.createObjectURL(file);const img=new Image();
+  try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Unsupported image'));img.src=url})}finally{URL.revokeObjectURL(url)}
+  if(token!==selection)return;
+  if(!img.naturalWidth||!img.naturalHeight)throw new Error('Empty image');
+  photo=img;filename=file.name;
+  $('photoInfo').textContent=filename+' · '+img.naturalWidth+' × '+img.naturalHeight+' px';
+  status('Photograph ready. The full image is preserved in the layout.');
+ }catch(e){if(token!==selection)return;photo=null;$('photoInfo').textContent='No photograph selected.';status('This photo could not be opened. Try exporting it as JPEG or PNG.',true)}
+ finally{if(token===selection){busy=false;draw()}}
+});
+function blob(){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG export failed')),'image/png'))}
+function outputName(){const base=$('title').value.trim()||filename.replace(/\.[^.]+$/,'')||'artwork';return 'Julia-Doemland-'+(base.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,70)||'artwork')+'-poster.png'}
+$('download').addEventListener('click',async()=>{if(!photo||busy)return;busy=true;draw();try{const b=await blob(),a=document.createElement('a'),url=URL.createObjectURL(b);a.href=url;a.download=outputName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('PNG prepared. Check your downloads or Files.')}catch(e){status('Unable to export. Please try again.',true)}finally{busy=false;draw()}});
+const shareSupported=typeof navigator.share==='function'&&typeof navigator.canShare==='function';
+$('share').hidden=!shareSupported;
+$('share').addEventListener('click',async()=>{if(!photo||busy)return;busy=true;draw();try{const f=new File([await blob()],outputName(),{type:'image/png'});if(!navigator.canShare({files:[f]})){status('File sharing is unavailable here. Use Save PNG instead.',true);return}await navigator.share({files:[f]});status('Share sheet completed.')}catch(e){if(e.name!=='AbortError')status('Sharing failed. Use Save PNG instead.',true)}finally{busy=false;draw()}});
+$('reset').addEventListener('click',()=>{if(photo||fields.some(id=>id!=='swipe'&&$(id).value)){if(!confirm('Clear this poster and start again?'))return}selection++;photo=null;filename='';busy=false;$('photo').value='';fields.forEach(id=>{if(id==='swipe')$(id).checked=true;else $(id).value=''});$('photoInfo').textContent='Choose a JPEG, PNG or another photo format supported by your browser.';status('');draw()});
+draw();
+</script>
+</body>
+</html>
