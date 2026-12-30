@@ -91,15 +91,16 @@ function drawMinimal(){
  const titleExtra=title?title.lines.length*title.leading+12:0;
  const detailExtra=detail?Math.max(0,detail.lines.length-1)*detail.leading:0;
  const footer=Math.max(285,285+titleExtra+detailExtra),imageH=H-footer;
+ const topMargin=28,artH=imageH-topMargin;
  ctx.fillStyle=navy;ctx.fillRect(0,0,W,H);
  if(photo){
-  const scale=Math.min(W/photo.naturalWidth,imageH/photo.naturalHeight);
+  const scale=Math.min(W/photo.naturalWidth,artH/photo.naturalHeight);
   const iw=photo.naturalWidth*scale,ih=photo.naturalHeight*scale;
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(photo,(W-iw)/2,(imageH-ih)/2,iw,ih);
+  ctx.drawImage(photo,(W-iw)/2,topMargin+(artH-ih)/2,iw,ih);
  }else{
-  ctx.fillStyle='#36515a';ctx.fillRect(0,0,W,imageH);
-  center('Your original painting',imageH/2-20,30,'',white,family);
+  ctx.fillStyle='#36515a';ctx.fillRect(0,topMargin,W,artH);
+  center('Your original painting',topMargin+artH/2-20,30,'',white,family);
  }
  ctx.textAlign='left';ctx.textBaseline='top';
  ctx.fillStyle=white;ctx.font=font(37,'',family);
